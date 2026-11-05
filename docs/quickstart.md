@@ -83,3 +83,15 @@ arming discipline.
 Copy `templates/digest-recipe.yaml` into your goose recipes (or port the
 prompt to your scheduler), set the env vars, register it at your preferred
 hour (`0 7 * * *` in the example). Verify with a manual first run.
+
+goose-specific traps, all learned the hard way — see `docs/goose-gotchas.md`
+before wiring this up:
+
+- Copy the recipe as a **real file** into `~/.config/goose/recipes/` —
+  discovery skips symlinks.
+- The scheduler fires only the recipe's `prompt`; keep the full procedure
+  there, and delete the leftover yaml in `scheduled_recipes/` when removing
+  a schedule or it resurrects.
+- The Desktop Recipe Library does not scan the filesystem — import via
+  deeplink or the GUI, and note that "Trust and Execute" on a deeplink runs
+  the recipe without saving it.

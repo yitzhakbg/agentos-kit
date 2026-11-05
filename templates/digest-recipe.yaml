@@ -1,5 +1,11 @@
 version: 1.0.0
 title: "{PROJECT} morning digest"
+# Schema notes (see docs/goose-gotchas.md): `title` not `name`; provider/model
+# live under settings, NOT top-level; the scheduler fires the `prompt` only —
+# keep the full procedure there.
+settings:
+  goose_provider: "<your-provider>"   # e.g. a configured custom provider
+  goose_model: "<your-model>"
 description: >
   Daily morning report folding the previous day's activity into one page:
   task-board deltas, chat/channel activity, ledger changes, CI runs, costs,

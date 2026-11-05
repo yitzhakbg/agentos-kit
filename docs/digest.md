@@ -3,7 +3,9 @@
 Supervision by exception: the owner reads one page in the morning instead of
 watching channels all day. `templates/digest-recipe.yaml` is a goose recipe
 template; the same prompt structure ports to any scheduler (cron + a one-shot
-`goose` run, CI job, etc.).
+`goose` run, CI job, etc.). For goose recipe-schema and scheduler traps
+(silent recipe skips, prompt-vs-instructions, schedule resurrection), read
+`docs/goose-gotchas.md` first.
 
 ## Sources (skip what doesn't apply)
 

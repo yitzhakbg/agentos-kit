@@ -23,6 +23,13 @@ deliberately narrow:
   creating a near-duplicate.
 - **No free-form journaling.** If it isn't one of the two triggers, it
   doesn't belong in shared memory.
+- **Prune.** A memory file that only grows eventually gets read tail-first
+  (tool output caps serve the *end* of an oversized file — i.e. the oldest
+  entries). Archive old pages out of the hot file on a cadence so the live
+  brief stays small enough to be read whole. See `docs/goose-gotchas.md`.
+- **Recipes carry their own extension list.** A goose recipe that omits the
+  memory extension silently loses all global memories — include it in any
+  recipe whose agents are expected to follow this protocol.
 
 ## Why the prefix matters
 

@@ -217,6 +217,7 @@ is the **project-agnostic rewrite**; the full case study is sanitized under
 - `docs/per-project-config.md` — multi-project layout
 - `docs/memory-protocol.md` — the two-trigger discipline and backends
 - `docs/digest.md` — the daily report recipe (and the scheduler caveat)
+- `docs/goose-gotchas.md` — goose recipe/scheduler/memory traps, learned in production
 - `docs/security.md` — tokens, binding, arming discipline, owner gates
 - `docs/buzz-adapter.md` — the relay/mention transport used in production
 
