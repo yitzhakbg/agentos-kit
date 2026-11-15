@@ -53,6 +53,12 @@ Two more scheduler rules:
   too, or the schedule resurrects on the next scheduler pass.
 - `run-now` and `remove` require `--schedule-id` as a flag — the positional
   form is rejected.
+- A recipe that pins provider X with a model that belongs to provider Y dies
+  **instantly and silently**: sessions are created with 0 tokens / 0 messages,
+  nothing is written, and one-shot schedules never self-remove. Diagnose via
+  read-only `sessions.db` (`schedule_id` / id prefix), then fix the
+  `settings.goose_provider` / `settings.goose_model` pairing in the canonical
+  recipe.
 
 ## The Desktop Recipe Library does not scan the filesystem
 
@@ -76,6 +82,19 @@ standing rules, project gotchas, everything. Any recipe doing real work
 should include it (plus `developer` and `todo`); only deliberately slim chat
 recipes should leave it out, and then only knowingly.
 
+## Provider secrets: the keyring beats secrets.yaml
+
+Since goose ~1.57, provider secrets resolve from the **OS keyring first**;
+`~/.config/goose/secrets.yaml` is only a fallback used when the keyring is
+unavailable. Symptom on a multi-machine setup with a synced `secrets.yaml`:
+the Mac works (no accessible keyring → file fallback) while a Linux box with
+GNOME Secret Service fails with `missing required key <KEY>: Configuration
+value not found` even though the file is byte-identical. Fix: set
+`GOOSE_DISABLE_KEYRING: true` in the shared config (env var overrides too),
+then **restart Desktop / `goose serve`** — config is read at startup. Do not
+hand-store entries via `secret-tool` to appease the keyring; goose's keyring
+schema differs and the lookup still fails.
+
 ## Big files get read tail-first
 
 Tool output is capped (~50KB). `cat` a file that has accreted past the cap
@@ -95,3 +114,27 @@ to orient from. Rules:
 - Per-model `context_limit` lives in `~/.config/goose/custom_providers/*.json`
   and governs compaction — but a GUI provider re-save or `goose configure`
   can reset it to 32768. Re-check the file after any provider edit.
+- Compression proxies can replace large shell outputs with markers like
+  `<<ccr:hash,string,N.NKB>>`; the proxy's retrieve call may fail to unwrap
+  them. Workaround: re-read in smaller chunks (`sed -n 'a,bp' file |
+  cut -c1-160`) — small outputs pass through raw.
+- Copying a live goose `sessions.db` with `wal_checkpoint(-readonly)` can
+  fail silently and ship a stale database. Use the sqlite3 `.backup`
+  command (and flatten journal_mode) for session snapshots instead.
+
+## Upstream notes (checked 2026-11-15)
+
+Releases v1.58.0 → v1.59.1 (2026-11-09 → 2026-11-14) added features kit
+operators should know about; none change the recipe schema above:
+
+- **Deferred MCP tools** in ToolExecutionOperation and **stop/approval/tool
+  hooks** for goose-agent (GDK) — extension authors get new control points.
+- **Resume completed delegates with a follow-up** (subagent) — long-running
+  delegate patterns no longer end at the first completion.
+- **Opt-in context relevance operation** and a **context window report /
+  viewer** — useful for tuning the compaction thresholds set via
+  `custom_providers/*.json`.
+- **Session list filtering by client tags** (ACP) — relevant to multi-agent
+  fleet setups like the buzz adapter.
+- Compaction prompt rewording (some models refused the old phrasing) and
+  `goose-doc-guide` now honors HTTP(S) docs roots.
