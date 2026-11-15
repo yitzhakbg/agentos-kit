@@ -2,7 +2,8 @@ version: 1.0.0
 title: "{PROJECT} morning digest"
 # Schema notes (see docs/goose-gotchas.md): `title` not `name`; provider/model
 # live under settings, NOT top-level; the scheduler fires the `prompt` only —
-# keep the full procedure there.
+# keep the full procedure there. Since goose v1.58.0 scheduled runs DO honor
+# these `settings` — pin provider/model deliberately.
 settings:
   goose_provider: "<your-provider>"   # e.g. a configured custom provider
   goose_model: "<your-model>"

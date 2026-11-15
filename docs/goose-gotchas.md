@@ -43,6 +43,11 @@ abort conditions, in `prompt`. `instructions` is for interactive use only.
 
 Two more scheduler rules:
 
+- **Since goose v1.58.0 (2026-11-09), scheduled runs honor the recipe's
+  `settings`** (provider, model, etc.) — previously they used the CLI default.
+  Pin `settings.goose_provider` / `settings.goose_model` deliberately in any
+  recipe you register with the scheduler, or a scheduled run may land on a
+  different model than your interactive sessions.
 - `goose schedule remove --schedule-id <ID>` leaves
   `~/.local/share/goose/scheduled_recipes/<ID>.yaml` behind. Delete that file
   too, or the schedule resurrects on the next scheduler pass.
