@@ -3,3 +3,4 @@ __pycache__/
 .agentos/
 nohup.out
 .code-graph/
+.DS_Store
