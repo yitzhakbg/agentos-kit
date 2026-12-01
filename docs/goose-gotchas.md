@@ -138,3 +138,56 @@ operators should know about; none change the recipe schema above:
   fleet setups like the buzz adapter.
 - Compaction prompt rewording (some models refused the old phrasing) and
   `goose-doc-guide` now honors HTTP(S) docs roots.
+
+## Upstream notes (checked 2026-12-01)
+
+Releases v1.59.2 → v1.61.1 (2026-11-16 → 2026-11-26); recipe schema above is
+unchanged. What kit operators should know:
+
+- **v1.60.0 — cron validation**: the scheduler now validates the cron
+  expression *before* modifying an existing schedule, so a typo'd
+  `goose schedule add` against a live schedule-id fails loudly instead of
+  silently rescheduling.
+- **v1.60.0 — Skills are first-class**: `SkillOperation` replaces the old
+  Skills extension (dropped). Recipes that pinned the Skills extension stop
+  relying on it; skills are invoked as operations.
+- **v1.61.0 — MCP config import**: goose can import MCP `server.json`
+  format directly into goose config. Over ACP, **all `mcpServers` header
+  values are treated as secrets** — keep non-secret values out of headers.
+- **v1.61.1 — Desktop dotenv removed**: the Desktop app no longer loads
+  `.env` files (unintended env loading). Scheduler/LaunchAgent-driven env
+  (GOOSE_AUTO_COMPACT_*, provider overrides) must live in shell config or
+  the plist, which was already our practice.
+- **v1.61.1 — recipe state on load/fork**: recipe templates are no longer
+  re-rendered on session load or fork, and *imported* sessions drop recipe
+  retry/values/container/provider session IDs (imported tool-approval state
+  can also block automatic tool execution on load). Copy the recipe file and
+  start fresh rather than migrating sessions between machines.
+- Compaction: the `<analysis>` scratchpad some Claude models refused is gone
+  (v1.60.1), and `CompactionOperation` landed in GDK (v1.61.0) — the
+  `custom_providers/*.json` `context_limit` tunable still governs the
+  trigger; re-check it after any provider edit (see Misc).
+
+## Long-lived Desktop sessions wedge their MCP clients
+
+After ~12h a Desktop ACP session can wedge its MCP client permanently: every
+`tools/call` fails instantly client-side (`-32603: Unexpected response type`)
+while the server container is healthy — requests never reach it. Nothing was
+wrong with the token, server image, or wire protocol; a fresh ACP process
+works immediately. Fix: **restart the chat/Desktop session** (fresh ACP →
+fresh extension connect), not the server. Diagnosed and filed upstream as
+aaif-goose/goose#13789 (2026-11-24).
+
+## Escalation & environment gotchas
+
+- **`GOOSE_LEAD_*` env vars do not exist** (checked goose 1.60.2).
+  Lead/strategist model escalation is done by *pinning* the model in the
+  recipe's `settings.goose_provider` / `settings.goose_model` — not env vars.
+- Recipe files take **no positional arguments** — the scheduler runs them
+  bare or with values embedded in the prompt. Parameterize via the prompt or
+  separate recipe files.
+- **macOS login shell is bash** (dscl-verified): login shells source
+  `~/.bashrc` + `~/.profile`; `.zshrc` is **not** sourced. PATH additions for
+  CLI tools used by scheduled jobs (scheduler, dispatch watchdog, cleanup
+  LaunchAgents) must go in `.bashrc`/`.profile` or the job fails with
+  "command not found" while an interactive shell works fine.

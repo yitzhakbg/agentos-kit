@@ -39,6 +39,9 @@ faster — not make decisions.
   work, not credentials. Reference a secret manager handle if needed.
 - Transport hooks: keys come from the environment of the hook script, never
   as literal text in `agents.json` committed anywhere shared.
+- Over ACP (Desktop/IDE agents), goose treats **all** `mcpServers` header
+  values as secrets (v1.61.0) — do not put anything into extension headers
+  expecting it to remain visible or non-secret.
 
 ## Block surfacing (tiered notifications)
 
