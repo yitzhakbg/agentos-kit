@@ -121,6 +121,14 @@ to orient from. Rules:
 - Copying a live goose `sessions.db` with `wal_checkpoint(-readonly)` can
   fail silently and ship a stale database. Use the sqlite3 `.backup`
   command (and flatten journal_mode) for session snapshots instead.
+- Provider UI: one card per `custom_providers/*.json`. A repeated "Add
+  Provider" auto-numbers duplicates (`custom_deepseek_1..5` style), each
+  with its own key env var — after any file move, verify the original is
+  really gone, then **restart Desktop**; running sessions cache the old
+  model list until restart.
+- Mid-session model switches (Desktop UI) do not update `sessions.db`
+  `provider_name`/`model_config_json` — forensics must use the model
+  server's logs, not the DB.
 
 ## Upstream notes (checked 2026-11-15)
 
