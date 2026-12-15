@@ -40,11 +40,11 @@ to any chat system with mentions.
    probe can ask the session whether a run is active instead of relying only
    on child-process CPU sampling — fewer false "idle" verdicts mid-run.
 
-5. **Mention preflight can fail transiently.** `buzz messages send
+6. **Mention preflight can fail transiently.** `buzz messages send
    --mention` sometimes errors with "could not load channel membership"
    before anything is sent — ONE retry clears it. Retry once before
    escalating or re-queuing (production, 2026-12-14).
-6. **Read the board DB with python3, not the `sqlite3` CLI.** The CLI can
+7. **Read the board DB with python3, not the `sqlite3` CLI.** The CLI can
    fail to open the board database outright (e.g. `board.sqlite3` under a
    `.run/` directory); use `python3` + `sqlite3` with a
    `file:...?mode=ro` URI for read-only forensics.

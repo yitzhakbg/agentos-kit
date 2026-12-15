@@ -209,27 +209,9 @@ is unchanged. What kit operators should know:
   the goose **allowlist is Desktop-only** (#13576, docs clarification): do
   not build CLI-side approval assumptions on the allowlist.
 
-## Upstream notes (checked 2026-12-15)
-
-Releases v1.62.0 → v1.63.0 (2026-12-04 → 2026-12-10); recipe schema above is
-unchanged. What kit operators should know:
-
-- **v1.62.0 — session resume honors disabled extensions**: a resumed session
-  no longer resurrects extensions disabled in config mid-life. Treat config,
-  not resume state, as the source of truth for what an extension may do.
-- **v1.62.0 — recipe deep links reuse an existing Desktop window** instead of
-  spawning a new one; deeplink-driven flows can now target the running app.
-- **v1.62.0 — reasoning-vs-output budget warning**: goose warns when thinking
-  consumes the completion budget. Pairs with the empty-answer failure mode on
-  thinking models: if you raise reasoning effort, raise `max_tokens` too.
 - **v1.62.0 — elicitation requesters are verified** (CLI + desktop): prompts
   claiming an extension origin are checked. Relevant to multi-agent setups
   where one lane can elicit another.
-- **v1.63.0 — the tool allowlist is Desktop-only** (docs clarification): ACP /
-  headless deployments need their own approval policy; do not assume the
-  Desktop allowlist covers them.
-- **v1.63.0 — Anthropic provider default is now Claude Sonnet 5.5**: recipes
-  that omit `settings.goose_model` may silently change models on upgrade.
 
 ## Scheduler + Desktop production gotchas (2026-12-13 → 12-15)
 
