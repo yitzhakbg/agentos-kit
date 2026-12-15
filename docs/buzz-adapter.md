@@ -48,6 +48,17 @@ to any chat system with mentions.
    fail to open the board database outright (e.g. `board.sqlite3` under a
    `.run/` directory); use `python3` + `sqlite3` with a
    `file:...?mode=ro` URI for read-only forensics.
+8. **Pre-boot mention guard and bounded wedge restarts.** Because an adapter
+   process typically does not replay mentions posted before it booted, lane
+   health probes must ignore mentions with `last_mention < boot_epoch` for both
+   pending-work verdicts and automatic wedge restarts (otherwise a restarted
+   lane stays stuck in `working` or loops on restarts forever). Cap automatic
+   wedge restarts per `(lane, mention)` (e.g. max 2, cleared automatically once
+   `last_out >= last_mention`).
+9. **Separate live runtime state from upstream adapter binaries.** Keep the
+   board DB, team config, personas, scripts, logs, and task ledger in a
+   dedicated runtime directory separate from the upstream adapter checkout so
+   upstream pulls and rebuilds never collide with live team state.
 
 ## Tiered block surfacing (production pattern)
 

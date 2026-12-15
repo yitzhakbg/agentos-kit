@@ -39,6 +39,16 @@ faster — not make decisions.
   work, not credentials. Reference a secret manager handle if needed.
 - Transport hooks: keys come from the environment of the hook script, never
   as literal text in `agents.json` committed anywhere shared.
+- **Owner-key isolation**: keep the human owner's signing/private key out of
+  shared team rosters (`agents.json`). Store only the owner's public key in the
+  shared config, and isolate the owner's private key in a dedicated `0600` file
+  outside the repo.
+- **No secrets on process argv**: pass agent private keys to relay/adapter
+  processes through environment variables only (never `--private-key ...` on the
+  command line, where `ps` exposes them to any local process or agent).
+- **Posting-identity hard rule**: explicitly forbid agents in team instructions
+  from reading team config files to borrow another agent's or the owner's
+  identity.
 - Over ACP (Desktop/IDE agents), goose treats **all** `mcpServers` header
   values as secrets (v1.61.0) — do not put anything into extension headers
   expecting it to remain visible or non-secret.

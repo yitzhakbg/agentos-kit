@@ -257,3 +257,10 @@ aaif-goose/goose#13789 (2026-11-24).
   CLI tools used by scheduled jobs (scheduler, dispatch watchdog, cleanup
   LaunchAgents) must go in `.bashrc`/`.profile` or the job fails with
   "command not found" while an interactive shell works fine.
+- **macOS LaunchAgent TCC gotchas** (learned 2026-12-15):
+  - Apple's CLT `/usr/bin/python3` under `launchd` fails with
+    `[Errno 1] Operation not permitted` when accessing files on external/removable
+    volumes. Pin Homebrew's `/opt/homebrew/bin/python3` in `ProgramArguments[0]`.
+  - Never invoke `crontab` from unattended `launchd` scripts on macOS — it
+    blocks indefinitely on a modal TCC "administer your computer" dialog with
+    no timeout, stalling cutovers or watchdogs for hours.
