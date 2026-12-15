@@ -36,6 +36,9 @@ to any chat system with mentions.
    identity where possible.
 4. **Rate-limit gates are real.** Relays throttle bursts; one dispatch per
    agent per pass keeps composite automations polite.
+5. **Session info reports the active run** (goose v1.62.0, ACP): a lane
+   probe can ask the session whether a run is active instead of relying only
+   on child-process CPU sampling — fewer false "idle" verdicts mid-run.
 
 ## Tiered block surfacing (production pattern)
 

@@ -121,6 +121,9 @@ to orient from. Rules:
 - Copying a live goose `sessions.db` with `wal_checkpoint(-readonly)` can
   fail silently and ship a stale database. Use the sqlite3 `.backup`
   command (and flatten journal_mode) for session snapshots instead.
+- The `sqlite3` CLI may refuse to open a live WAL database outright
+  ("unable to open database file"). Read-only forensics on a running
+  board/sessions DB: `python3` + `sqlite3` with a `file:...?mode=ro` URI.
 - Provider UI: one card per `custom_providers/*.json`. A repeated "Add
   Provider" auto-numbers duplicates (`custom_deepseek_1..5` style), each
   with its own key env var — after any file move, verify the original is
@@ -176,6 +179,36 @@ unchanged. What kit operators should know:
   `custom_providers/*.json` `context_limit` tunable still governs the
   trigger; re-check it after any provider edit (see Misc).
 
+## Upstream notes (checked 2026-12-15)
+
+Releases v1.61.1 → v1.63.0 (2026-11-26 → 2026-12-10); the recipe schema above
+is unchanged. What kit operators should know:
+
+- **v1.62.0 — reasoning-budget warning**: goose now warns when reasoning
+  consumes the output-token budget (#11551). This is upstream's answer to a
+  real production failure we hit (see "Reasoning effort on custom providers"
+  below): raising effort without raising `max_tokens` returns empty answers.
+  Treat the warning as the same bug caught earlier.
+- **v1.62.0 — disabled extensions honored on resume** (#13958): a session
+  resumed with an extension disabled stays disabled. Extension-list
+  discipline (see "Work recipes need the memory extension") now holds across
+  resume, not just at session start.
+- **v1.62.0 — recipe deep links reuse the existing window** (#12919): minor
+  Desktop ergonomics change to the deeplink adoption flow above.
+- **v1.62.0 — ACP session info reports the active run** (#12095): lane
+  liveness probes can key off session info instead of only child-process
+  CPU sampling (see docs/buzz-adapter.md).
+- **v1.63.0 — subdirectory hints delivered in tool results** (#14144,
+  #13223): goose now re-injects subdirectory hints inside tool results and
+  skips reloading ancestor hints, to preserve the prompt cache. Behavior is
+  automatic; do not add your own competing per-directory hint blocks.
+- **v1.63.0 — Anthropic default model → Claude Sonnet 5.5** (#14126):
+  recipes that pin a provider but not a model silently change model on
+  upgrade — another reason to pin `settings.goose_model` deliberately.
+- **v1.63.0 — MCP tools without a description omit the field** (#14079) and
+  the goose **allowlist is Desktop-only** (#13576, docs clarification): do
+  not build CLI-side approval assumptions on the allowlist.
+
 ## Long-lived Desktop sessions wedge their MCP clients
 
 After ~12h a Desktop ACP session can wedge its MCP client permanently: every
@@ -194,6 +227,13 @@ aaif-goose/goose#13789 (2026-11-24).
 - Recipe files take **no positional arguments** — the scheduler runs them
   bare or with values embedded in the prompt. Parameterize via the prompt or
   separate recipe files.
+- **Reasoning effort on custom providers** (learned 2026-12-14): a custom
+  provider's `models[0].request_params` is merged **verbatim** into the chat
+  body — the only working way to pin reasoning effort for a custom model.
+  `GOOSE_THINKING_EFFORT` and a `-high` name suffix produce a top-level field
+  goose never sends for custom models. And raising effort without raising
+  `max_tokens` returns **empty answers** (`finish=length` — the whole budget
+  went to hidden thinking); goose v1.62.0 now warns on this.
 - **macOS login shell is bash** (dscl-verified): login shells source
   `~/.bashrc` + `~/.profile`; `.zshrc` is **not** sourced. PATH additions for
   CLI tools used by scheduled jobs (scheduler, dispatch watchdog, cleanup
